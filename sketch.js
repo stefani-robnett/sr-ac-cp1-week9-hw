@@ -1,7 +1,7 @@
 let quadtree; 
 let boundary;
 let capacity =1;
-let num =2;
+let num =20;
 
 
 function setup(){
@@ -20,5 +20,27 @@ function setup(){
 
 function draw(){
   background(220);
+
+  // let range = new Rect(mouseX, mouseY, 40, 40);
+  // noFill();
+  // stroke(0, 255, 0);
+  // rect(range.x, range.y, range.w *2, range.h *2);
+
+  let range = new Circle(mouseX, mouseY, 40);
+  noFill();
+  stroke(0, 255, 0);
+  ellipse(range.x, range.y, range.r *2, range.r *2);
+
+  let foundPoints = [];
+  quadtree.query(range, foundPoints);
   quadtree.display();
+
+  for (let i=0; i<foundPoints.length; i++){
+    noStroke();
+    fill(255, 255, 0);
+    ellipse(foundPoints[i].x, foundPoints [i].y, 10, 10);
+  }
+  // makes the point inside the mousepointer square to render in yellow
+
+
 }

@@ -334,9 +334,20 @@ https://www.youtube.com/watch?v=AMugNCfP1NA
 A quadtree is kind of like a special map that helps you look for data in a subdivided space. Essentially by calling recursion functions, you can subdivide squares onto themselves to make smaller and smaller squares, and you can set the parameters and rules by which the subdivisions take place. It helps to look for and run scripts on subdivisions of objects in the space efficiently without crashing your code. 
 
 :::images
-![Iteration 1](assets/4quad-subdivide.png) 
+![Quadtree Iteration 1](assets/4quad-subdivide.png) 
+:::
+At around 21 minutes into the tutorial, I was able to create a quadtree with 4 quadtrands and 2 points displaying randomly across the canvas. To do so I created a recursive function to set up the internal quadtrant boundaries and set the point capacity to 2. 
+
+:::images
+![Quadtree Iteration 2](assets/quadtree-capacity-play4.png) 
+![Quadtree Iteration 3](assets/quadtree-capacity-play3.png) 
+![Quadtree Iteration 4](assets/quadtree-capacity-play2.png)
+![Quadtree Iteration 5](assets/quadtree-capacity-play1.png)  
 :::
 
+If you mess around with the capa city and the num variable in the sketch.js file, you can manipulate the composition. Adding a higer capacity to num ratio will make the quadtree subdivide to accomodate the low capacity per quadrant - in otherwords, more points means more boundaries are needed to accomodate the points. 
+
+If you decrease the num to quadtree ratio, like capacity 10 to num 10, then you get one quadrant with 10 points. 
 
 
 
