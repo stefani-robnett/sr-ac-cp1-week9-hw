@@ -1,10 +1,10 @@
-// let quadtree; 
-// let boundary;
-// let capacity =1;
-// let num =100;
+let quadtree; 
+let boundary;
+let capacity =4;
+let num =1500;
+let radius =3;
 
 let particles = [];
-let num = 100;
 
 
 
@@ -16,13 +16,8 @@ function setup(){
   }
 
 
-  // boundary = new Rect(width/2, height/2, width/2, height/2);
-  // quadtree = new QuadTree(boundary, capacity);
-
-  // for (let i=0; i<num; i++){
-  //   let p = new Point(random(width), random(height))
-  //   quadtree.insert(p);
-  // }
+  boundary = new Rect(width/2, height/2, width/2, height/2);
+  quadtree = new QuadTree(boundary, capacity);
 
 
   // print(quadtree);
@@ -30,26 +25,47 @@ function setup(){
 
 function draw(){
   background(220);
-  // print(frameRate());
+  print(frameRate());
 
-  // 1. move every particle and clear last frame's collisions
-  for (let i = 0; i<num; i++){
+  quadtree.clearQuadtree();
+
+  
+ 
+  // 1. move every particle, clear last frame's collisions,
+  //    and put it in the quadtree at its NEW position
+  for (let i=0; i<num; i++){
     particles[i].update();
     particles[i].collided = false;
+
+    let p = new Point(particles[i].x, particles[i].y, particles[i]);
+    quadtree.insert(p);
   }
 
-  // 2. check every pair of particles for collisions
+  // 2. check each particle only against its neighbors from the quadtree
   for (let i=0; i<particles.length; i++) {
-    for (let j=0; j<particles.length; j++){
-      if (particles[i] != particles[j] && particles[i].particleCollides(particles[j]))
+    // search radius is r * 2: two particles touch when their
+    // centers are closer than r + r
+    let range = new Circle(particles[i].x, particles[i].y, particles[i].r * 2);
+    let foundPoints = [];
+    quadtree.query(range, foundPoints);
+
+    for (let j=0; j<foundPoints.length; j++){
+      let p = foundPoints[j].userData;
+
+      if (particles[i] != p && particles[i].particleCollides(p)) {
         particles[i].collided = true;
       }
+    }
   }
 
+  quadtree.display();
+
   // 3. draw them, magenta if they collided this frame
-  for (let i = 0; i<num; i++){
+  for (let i=0; i<num; i++){
     particles[i].display();
   }
+
+  
 
 
 
