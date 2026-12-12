@@ -329,7 +329,7 @@ https://www.youtube.com/watch?v=AMugNCfP1NA
 
 
 
-##Intro to Quadtrees
+##Intro to Quadtrees and setting up a particle system
 
 A quadtree is kind of like a special map that helps you look for data in a subdivided space. Essentially by calling recursion functions, you can subdivide squares onto themselves to make smaller and smaller squares, and you can set the parameters and rules by which the subdivisions take place. It helps to look for and run scripts on subdivisions of objects in the space efficiently without crashing your code. 
 
@@ -349,7 +349,25 @@ If you mess around with the capa city and the num variable in the sketch.js file
 
 If you decrease the num to quadtree ratio, like capacity 10 to num 10, then you get one quadrant with 10 points. 
 
+:::images
+![Quadtree Iteration 2](assets/t1-final-composition.png) 
+:::
+The tutorial concludes with applying a collision detector which turns the points magenta when they collide with other points in the system. The quadtree keeps the code from crashing with 1500 points randomly updating and colliding. 
 
+## Intro to Boids & Flocking Simulation
+
+Again I followed the second part of Patt Vira's tutorial which covers generating a flocking simulation. A boid is a word made up by a guy named Craig Reynolds who coined the term as a blend between a bird-oid object or birdlike object, in which the system works based on 3 steering principles: cohesion, alignment, and separation. In the tutorial we encode those three steering forces to manipulate the flock behaviors.
+
+:::embed wide
+https://www.youtube.com/watch?v=AMugNCfP1NA
+:::
+
+In the video, she lays out that for our vectors that will be applied throughout the tutorial, in which we encode force = mass * accelleration, we will be setting force to 1, so that force = accelleration (to keep things simple). 
+(This may be something I play with in a user interface for a different assignment.) 
+
+We need to think through setting up the desired velocity. In the autonomous system, each agent has its own velocity. But when we encode the desired velocity, it is refering to the average velocity of all of the agents, so that ultimately the system of agents seems to be moving with its neighbor.
+
+Cohesion is the steering behavior refering to agents positions, which forces them to move together, but not running into eachother. That final behavior is governed by separation.
 
 </script>
 
