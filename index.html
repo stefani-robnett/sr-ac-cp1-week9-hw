@@ -362,12 +362,51 @@ Again I followed the second part of Patt Vira's tutorial which covers generating
 https://www.youtube.com/watch?v=AMugNCfP1NA
 :::
 
-In the video, she lays out that for our vectors that will be applied throughout the tutorial, in which we encode force = mass * accelleration, we will be setting force to 1, so that force = accelleration (to keep things simple). 
+In the video, she lays out that for our vectors that will be applied throughout the tutorial, in which we encode force = mass * acceleration, we will be setting force to 1, so that force = acceleration (to keep things simple). 
 (This may be something I play with in a user interface for a different assignment.) 
 
 We need to think through setting up the desired velocity. In the autonomous system, each agent has its own velocity. But when we encode the desired velocity, it is refering to the average velocity of all of the agents, so that ultimately the system of agents seems to be moving with its neighbor.
 
 Cohesion is the steering behavior refering to agents positions, which forces them to move together, but not running into eachother. That final behavior is governed by separation.
+
+By minte 11 of the tutorial, you've created a boid and set the acceleration, position, and velocity. You can see what happens when you start manipluating the x and why values of the acceleration vectors. For example adding 0.1= x, and y =0 makes the boid drift and accelerate to the right.
+
+:::images
+![Quadtree Iteration 2](assets/quadtree-capacity-play4.png) 
+![Quadtree Iteration 3](assets/quadtree-capacity-play3.png) 
+![Quadtree Iteration 4](assets/quadtree-capacity-play2.png)
+![Quadtree Iteration 5](assets/quadtree-capacity-play1.png)  
+:::
+
+At the end of the video, you've gotten yourself a really pretty little flock simulation with a 1000 2px boids flocking across a boid grid. again the boid grid serves the crucial function of allowing large numbers of boids to interact in the system without crashing the code. 
+
+## Turning my simulation into an acquarium tank. 
+
+I started by messing around with the colors of the simulation. I also slowed down the maxSpeed to .8 and the maxForce to .2 to make the simulation feel more like it's in water. 
+
+I then started to experiment with AI, prompting to see if we could get some repulsion with a mouse cursor. The idea here is to have a shark in the fishtank that the user can steer, and as the user moves this shark around, the fish will be repelled but still flock. The first iteration looked good, but I wanted to make a couple more changes. 
+
+First, I wanted to make the shark eat any dot it comes into contact with by turning the boid red on collision with the shark and make it disapear. I wanted to add a boid count at the bottom of the tank so that you could see how many boids are in the system as you go around eating boids. 
+
+:::images
+![Quadtree Iteration 2](assets/quadtree-capacity-play4.png) 
+![Quadtree Iteration 3](assets/quadtree-capacity-play3.png) 
+![Quadtree Iteration 4](assets/quadtree-capacity-play2.png)
+![Quadtree Iteration 5](assets/quadtree-capacity-play1.png)  
+:::
+
+I then prompted to get the acceleration of the boids to increase as the cursor shark comes closer so that they swim away faster as they are repelled, and then return back to their normal acceleration patterns. The effect was awesome, and I turned it into a little game where you can try to eat all the boids in the tank. 
+
+From Claude on the changes:
+- All the changes are in boid.js. Each boid has a new this.panic value from 0 (calm) to 1 (terrified). 
+- Getting scared, in flee(): when the cursor is within repelRadius, the boid works out how close it is. That's 0 at the edge of the range and 1 right at the cursor. Panic rises to that number.
+Faster top speed, in currentMaxSpeed(): the speed limit goes from normal (maxSpeed) at panic 0 up to 5× normal at panic 1. Both flee() and update() use it, so the boid both wants to go faster and is allowed to.
+- Harder push: the flee force ranges from 3× maxForce at the edge of the range to 10× right next to the cursor, so close boids pick up speed more quickly.
+- Calming down, in update(): every frame panic is multiplied by 0.97, so it fades toward 0. As it fades, the speed limit shrinks and the boid slows back down. Its normal flocking forces also pull it back toward normal speed.
+
+Settings you can change in the Boid constructor:
+- panicSpeed = 5: how much faster a fully panicked boid can go. Try 3 for a gentler burst or 8 for a wild one.
+- panicFade = 0.97: how quickly they calm down. At 0.99 they stay fast for several seconds; at 0.9 they're back to normal almost right away.
 
 </script>
 

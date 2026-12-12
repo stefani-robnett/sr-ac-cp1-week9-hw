@@ -186,7 +186,7 @@ class QuadTree {
   }
   display() {
     noFill();
-    stroke(0);
+    stroke(97, 255, 199);
     rectMode(CENTER);
     rect(this.boundary.x, this.boundary.y, this.boundary.w *2, this.boundary.h *2);
 

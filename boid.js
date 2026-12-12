@@ -1,24 +1,70 @@
-let perceptionRadius = 30;
+
 
 class Boid {
     constructor(x,y){
         this.position = createVector(x,y);
         this.velocity = p5.Vector.random2D();
-        this.velocity.mult(random(-3,3));
+        this.velocity.mult(random(-8,8));
         this.acceleration = createVector(0, 0);
-        this.maxSpeed = 4;
+        this.maxSpeed = 1;
         this.maxForce = 0.2;
+        this.size = 5;
+        this.caughtAt = null; // the time (in ms) the cursor dot touched this boid
+
+        // panic goes from 0 (calm) to 1 (terrified). It jumps up when the
+        // cursor gets close, then slowly fades back to 0.
+        this.panic = 0;
+        this.panicSpeed = 5;    // at full panic, top speed is this many times normal
+        this.panicFade = 0.97;  // each frame panic is multiplied by this (closer to 1 = slower calm-down)
     }
 
-    edges(){
-        if (this.position.x > width) {this.position.x = 0;
-        } else if (this.position.x < 0) {this.position.x = width;
+    // the speed limit right now: normal when calm, faster when panicking
+    currentMaxSpeed(){
+        return this.maxSpeed * lerp(1, this.panicSpeed, this.panic);
+    }
+
+    // has the cursor dot touched this boid yet?
+    isCaught(){
+        return this.caughtAt !== null;
+    }
+
+    // check if this boid is touching a dot at (x, y) with diameter dotSize
+    checkCaught(x, y, dotSize){
+        if (this.isCaught()) return;
+        let distance = dist(this.position.x, this.position.y, x, y);
+        // they touch when the distance is less than the two radiuses added together
+        if (distance < dotSize/2 + this.size/2){
+            this.caughtAt = millis();
         }
-         
-        if (this.position.y > height) {
-           this.position.y = 0; 
-        } else if (this.position.y < 0) {
-            this.position.y = height;
+    }
+
+    // caught more than 1 second ago, so it should disappear
+    isGone(){
+        return this.isCaught() && millis() - this.caughtAt > 1000;
+    }
+
+    // keep the boid inside the tank: if it reaches a wall, push it back
+    // inside and flip its velocity so it bounces off
+    edges(){
+        let left = borderSize + this.size/2;
+        let right = width - borderSize - this.size/2;
+        let top = borderSize + this.size/2;
+        let bottom = height - borderSize - this.size/2;
+
+        if (this.position.x < left) {
+            this.position.x = left;
+            this.velocity.x = abs(this.velocity.x);   // now moving right
+        } else if (this.position.x > right) {
+            this.position.x = right;
+            this.velocity.x = -abs(this.velocity.x);  // now moving left
+        }
+
+        if (this.position.y < top) {
+            this.position.y = top;
+            this.velocity.y = abs(this.velocity.y);   // now moving down
+        } else if (this.position.y > bottom) {
+            this.position.y = bottom;
+            this.velocity.y = -abs(this.velocity.y);  // now moving up
         }
     }
 
@@ -99,18 +145,49 @@ class Boid {
         this.acceleration.add(separation);
     }
 
+    // steer away from a target point (like the cursor) when it's close
+    flee(target, radius){
+        let steering = createVector();
+        let distance = dist(this.position.x, this.position.y, target.x, target.y);
+
+        if (distance < radius){
+            // closeness is 0 at the edge of the radius and 1 right at the cursor
+            let closeness = 1 - distance / radius;
+            // the closer the cursor, the more scared (never lowers panic that's already higher)
+            this.panic = max(this.panic, closeness);
+
+            steering = p5.Vector.sub(this.position, target); // points AWAY from the target
+            steering.setMag(this.currentMaxSpeed());          // want to flee at panic speed
+            steering.sub(this.velocity);
+            // stronger push the closer the cursor is, so they accelerate harder
+            steering.limit(this.maxForce * lerp(3, 10, closeness));
+        }
+
+        this.acceleration.add(steering);
+    }
+
     update(){
         this.edges();
         this.position.add(this.velocity);
         this.velocity.add(this.acceleration);
-        this.velocity.limit(this.maxSpeed);
+        // speed limit rises with panic; as panic fades the limit shrinks
+        // and the boid slows back down to its normal speed
+        this.velocity.limit(this.currentMaxSpeed());
         this.acceleration.mult(0);
+
+        // calm down a little every frame
+        this.panic *= this.panicFade;
+        if (this.panic < 0.01) this.panic = 0;
     }
 
     display(){
         noStroke();
-        fill(0);
-        ellipse(this.position.x, this.position.y, 10, 10);
+        if (this.isCaught()){
+            fill(255, 0, 0); // red once the cursor dot touches it
+        } else {
+            fill(97, 162, 255);
+        }
+        ellipse(this.position.x, this.position.y, this.size, this.size);
     }
 
 }
