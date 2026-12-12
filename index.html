@@ -252,6 +252,11 @@
     .media-row.tall .embed   { aspect-ratio: 3 / 4; }
     .media-row.wide .embed   { aspect-ratio: 16 / 9; }  /* :::embed wide — for videos */
 
+    /* :::embed sketch — for the p5 boid tank (canvas is 600 x 400, so 3:2).
+       Never wider than the canvas, centered, and it shrinks on small screens. */
+    .media-row.sketch { justify-content: center; }
+    .media-row.sketch .embed { aspect-ratio: 3 / 2; max-width: 600px; }
+
     /* YouTube fallback when the page is opened straight from disk (file://) */
     .embed .yt-fallback { position: absolute; inset: 0; display: block; }
     .embed .yt-fallback img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
@@ -311,8 +316,8 @@
 
 *Posted December 11, 2026*
 
-:::embed
-<iframe src="tutorial-1-quadtree/sketch.html" height="120vh"></iframe>
+:::embed sketch
+<iframe src="sketch.html" title="Boid fish tank" scrolling="no"></iframe>
 :::
 
 ## Introduction
@@ -322,11 +327,6 @@ For this assignment, I want to see if I can build a flock simulation and ultimat
 :::embed wide
 https://www.youtube.com/watch?v=7pxyIC_ZEwA
 :::
-:::embed wide
-https://www.youtube.com/watch?v=AMugNCfP1NA
-:::
-
-
 
 
 ##Intro to Quadtrees and setting up a particle system
@@ -339,10 +339,7 @@ A quadtree is kind of like a special map that helps you look for data in a subdi
 At around 21 minutes into the tutorial, I was able to create a quadtree with 4 quadtrands and 2 points displaying randomly across the canvas. To do so I created a recursive function to set up the internal quadtrant boundaries and set the point capacity to 2. 
 
 :::images
-![Quadtree Iteration 2](assets/quadtree-capacity-play4.png) 
-![Quadtree Iteration 3](assets/quadtree-capacity-play3.png) 
-![Quadtree Iteration 4](assets/quadtree-capacity-play2.png)
-![Quadtree Iteration 5](assets/quadtree-capacity-play1.png)  
+![Flock behavior play](assets/flock-behavior.png) 
 :::
 
 If you mess around with the capa city and the num variable in the sketch.js file, you can manipulate the composition. Adding a higer capacity to num ratio will make the quadtree subdivide to accomodate the low capacity per quadrant - in otherwords, more points means more boundaries are needed to accomodate the points. 
@@ -371,6 +368,7 @@ Cohesion is the steering behavior refering to agents positions, which forces the
 
 By minte 11 of the tutorial, you've created a boid and set the acceleration, position, and velocity. You can see what happens when you start manipluating the x and why values of the acceleration vectors. For example adding 0.1= x, and y =0 makes the boid drift and accelerate to the right.
 
+
 :::images
 ![Quadtree Iteration 2](assets/quadtree-capacity-play4.png) 
 ![Quadtree Iteration 3](assets/quadtree-capacity-play3.png) 
@@ -389,15 +387,15 @@ I then started to experiment with AI, prompting to see if we could get some repu
 First, I wanted to make the shark eat any dot it comes into contact with by turning the boid red on collision with the shark and make it disapear. I wanted to add a boid count at the bottom of the tank so that you could see how many boids are in the system as you go around eating boids. 
 
 :::images
-![Quadtree Iteration 2](assets/quadtree-capacity-play4.png) 
-![Quadtree Iteration 3](assets/quadtree-capacity-play3.png) 
-![Quadtree Iteration 4](assets/quadtree-capacity-play2.png)
-![Quadtree Iteration 5](assets/quadtree-capacity-play1.png)  
+![Quadtree Iteration 2](assets/shark-1.png) 
+![Quadtree Iteration 3](assets/shark-2.png) 
+![Quadtree Iteration 4](assets/shark-3.png) 
 :::
 
-I then prompted to get the acceleration of the boids to increase as the cursor shark comes closer so that they swim away faster as they are repelled, and then return back to their normal acceleration patterns. The effect was awesome, and I turned it into a little game where you can try to eat all the boids in the tank. 
+I then prompted to get the acceleration of the boids to increase as the cursor shark comes closer so that they swim away faster as they are repelled, and then return back to their normal acceleration patterns. The effect was awesome, and I turned it into a little game where you can try to eat all the boids in the tank by referring to the boid count in the upper right corner. 
 
 From Claude on the changes:
+----------------------
 - All the changes are in boid.js. Each boid has a new this.panic value from 0 (calm) to 1 (terrified). 
 - Getting scared, in flee(): when the cursor is within repelRadius, the boid works out how close it is. That's 0 at the edge of the range and 1 right at the cursor. Panic rises to that number.
 Faster top speed, in currentMaxSpeed(): the speed limit goes from normal (maxSpeed) at panic 0 up to 5× normal at panic 1. Both flee() and update() use it, so the boid both wants to go faster and is allowed to.
@@ -407,6 +405,11 @@ Faster top speed, in currentMaxSpeed(): the speed limit goes from normal (maxSpe
 Settings you can change in the Boid constructor:
 - panicSpeed = 5: how much faster a fully panicked boid can go. Try 3 for a gentler burst or 8 for a wild one.
 - panicFade = 0.97: how quickly they calm down. At 0.99 they stay fast for several seconds; at 0.9 they're back to normal almost right away.
+------------------------
+
+I love the way this project came out. Hoping I can build on it for the object-oriented assignment and add more creatures with more interactions. 
+
+
 
 </script>
 

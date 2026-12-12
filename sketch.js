@@ -24,7 +24,12 @@ let lastDropTime = -10000; // start long ago so the counter begins black
 let flashTime = 500;       // how long (ms) the counter stays red after a drop
 
 function setup(){
-  createCanvas(600, 400);
+  let canvas = createCanvas(600, 400);
+
+  // inside the blog iframe, p5 stops getting mouse updates once the cursor
+  // leaves, so track entering/leaving directly or the dot gets stuck at the edge
+  canvas.elt.addEventListener("mousemove", () => mouseInside = true);
+  canvas.elt.addEventListener("mouseleave", () => mouseInside = false);
 
   boundary = new Rect(width/2, height/2, width/2, height/2);
   quadtree = new QuadTree(boundary, capacity);
@@ -132,6 +137,8 @@ function drawBorder() {
 }
 
 // true only when the cursor is inside the canvas
+let mouseInside = false;
+
 function mouseOnCanvas() {
-  return mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height;
+  return mouseInside && mouseX > 0 && mouseX < width && mouseY > 0 && mouseY < height;
 }
